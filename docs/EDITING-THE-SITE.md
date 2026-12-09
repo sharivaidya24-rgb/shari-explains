@@ -1,83 +1,69 @@
-# Changing the site without hunting through files
+# Edit Shari Explains in a browser
 
-Open **Site settings** in [Shari's browser editor](https://app.pagescms.org/github/sharivaidya24-rgb/shari-explains/main/file/site). Saving updates the site after the next successful build.
+Open **Post Studio** in the website footer and choose the editing screen for the change you want to make. After you choose **Save**, GitHub Pages rebuilds Shari’s site. Refresh the public page when the build finishes.
 
-## Rename a category everywhere
-
-Under **Categories**, change the **Display name**. For example, change **World events** to **Breaking news** and keep its category ID as `world-events`. Save once to update every matching article, card, and filter. After the build finishes, refresh Pages CMS to see the new display name in the post editor too.
-
-## Add a category
-
-Add an item to **Categories**. Enter a **Display name**, such as `Culture`, and a unique **Category ID**, such as `culture`. Use lowercase letters, numbers, and hyphens for the ID. Save, let the build finish, then refresh the editor to use the new category on a post.
-
-To retire a category, first reassign every post that uses it, including drafts. Then remove it from **Categories** and save.
-
-## Change the underlying category ID
-
-For a browser-only ID change, add the replacement category first (using a distinct display name), then move each affected article and draft to it and save. Remove the old category after all posts have moved. You can then give the replacement the original display name.
-
-Maintainers can also migrate an ID across every affected file in one batch. Close the local Studio and run this command from the repository:
-
-```sh
-npm run category -- rename world-events breaking-news
-```
-
-This changes the ID in `content/site.json` and in **every affected post**, including drafts. It preserves the display name and article addresses, then rebuilds the site. It rejects duplicate or invalid IDs. The command prints exactly which post files changed.
-
-Review and commit `content/site.json` and the listed `post.json` files **together**, then push using GitHub Desktop or Git. Do not publish only the settings file after an ID migration: the corresponding post changes belong in the same commit. Reopen the Studio after the migration.
-
-## Colors and text size
-
-Open **Site settings** and expand **Colors and type**. The settings cover the following elements.
-
-- **Page background:** the main page color.
-- **Main text:** the main text and dark-section color.
-- **Accent & buttons:** highlights, category labels, and primary buttons.
-- **Secondary text:** supporting copy and metadata.
-- **Soft backgrounds:** quieter panels and surfaces.
-- **Text size:** enter `1` for the original scale or `1.1` for 110%. The allowed range is `0.8` through `1.3`.
-
-Save and check the homepage and one article at desktop and phone widths, especially when using larger text. Choose colors with enough contrast for easy reading.
-
-These settings are stored in the `theme` object in `content/site.json`. The build creates `dist/theme.css`; **never edit that generated file**.
-
-## Change a particular font, size, or spacing
-
-For more precise design edits, use the readable, sectioned stylesheet at `src/styles.css`:
-
-| What you want to change | Where to look |
+| To change | Open |
 | --- | --- |
-| Body font family | `:root` → `--sans` |
-| Serif/italic font family | `:root` → `--serif` |
-| Main homepage headline | `.hero h1` |
-| Section headings | `h2` |
-| Card titles | `.post-card h3` |
-| Article headline | `.article-masthead h1` |
-| Article paragraphs | `.article-body` |
-| Gaps between cards | `.post-grid` |
-| Mobile changes | The `@media (max-width: 760px)` section |
+| A published article’s headline, article text, cover or sources | **Posts** |
+| Standalone pages with their own address, such as an FAQ or a glossary | **Pages** |
+| The main headline, section headings and body text, navigation labels, homepage sections, research links, reading cards or footer | **Homepage** |
+| Fonts, colors, text size, categories, site description, introductory paragraphs, Instagram link or Google Form link | **Site settings** |
+| The wordmark, logo, browser icon, archive search messages, article labels or buttons | **Branding and labels** |
 
-For example, adjust the `font-size` in `.post-card h3` to change only card headings. The existing `var(--font-scale, 1)` multiplier lets that size continue following the global size control. If you change a font family, also update the Google Fonts import or choose an installed system font.
+## Edit body text
 
-## Homepage copy and structure
+- **An article.** Open **Posts**, choose its headline, and scroll to **Article text**. Click in the text to make a correction or paste new paragraphs. The toolbar adds links, headings, bold or italics. Choose **Save**. [How to publish a new post](HOW-TO-POST.md)
+- **A homepage section.** Open **Homepage → Page sections** and expand its heading. Its **Section body text** field holds the introduction beside its heading. For example, expand “Consider this explained.” to change “Start with a headline.” Separate paragraphs with a blank line.
+- **The opening introduction or Shari’s biography.** Open **Site settings → Homepage introduction** or **About Shari introduction**. For the About section’s opening lines, quote card and sign-off, use **Homepage → About Shari**.
+- **A reading card or research link.** Open **Homepage → Further reading cards** or **Research links** and expand a title. You can edit its descriptive text, label and destination, add a new item, or move it higher in the list.
 
-The Studio lets you edit the site description, homepage introduction, and about introduction. These live in `content/site.json` and are shared by the build.
+## Change the site’s appearance
 
-For larger structural changes, `src/index.html` contains the homepage in this order:
+Open **Site settings → Colors and type**. Choose a **Body font** for regular text and a **Heading font** for titles. **Original editorial pairing** restores the original mix of heading fonts. **Text size** scales the site together. Enter `1` for the original scale or `1.1` for 10% larger. The supported range is `0.8` through `1.3`.
 
-1. Header and navigation
-2. Hero introduction
-3. Explainer grid (`id="explainers"`)
-4. Research room (`id="research"`)
-5. About section (`id="about"`)
-6. Resource links (`id="resources"`)
-7. Topic request section (`id="request"`)
-8. Footer
+**Heading alignment** and **Heading emphasis** set defaults across the site. For example, select **Center** and **All upright** for centered headings with no italic words. **Paragraph alignment** and **Paragraph emphasis** control the appearance of body text.
 
-To reorder sections, move the entire `<section>…</section>` block. Keep its `id` so navigation links still work. If you remove a section, remove the matching navigation link. The article page shell lives in `scripts/build.mjs`; the actual article renderer shared by published pages and the Studio is `src/shared/article.mjs`.
+Use **Article reading width** to narrow or widen the text column and **Spacing between homepage sections** to give sections more or less room. **Article cards per row** sets the desktop archive to two, three or four cards across. The grid adapts for smaller screens.
 
-After source-code edits, run `npm run check`, then `npm run build`. Refresh the local site to inspect the result. Commit and push the changed source files through GitHub Desktop or Git; the Studio’s publish buttons intentionally publish content/settings, not unrelated code changes.
+For a single homepage heading, go to **Homepage → Page sections**, expand the section and change **Heading alignment** or **Heading italics**. For the main headline, use the same controls in **Top of page**. Choose **Use site setting** to follow the global default again. To italicize only part of a headline, choose **Italicize marked words** and mark the words with asterisks, as in `Consider this *explained.*`.
 
-## External links
+The five color fields control the page background, main text, accents and buttons, secondary text, and panel backgrounds. Enter a six-digit color such as `#242a29`. After saving, check the homepage and an article on your phone to see how your chosen fonts and colors read.
 
-The Google Form and Instagram account URLs are in `content/site.json`. Learning-resource links are in `src/index.html`. The Google Form’s own question choices are managed in Google Forms and are separate from the site’s category list.
+## Change the homepage artwork
+
+In **Homepage → Top of page → Opening illustration**, choose **Replacement image** to use a photo or your own artwork. Enter a short description for readers who use screen readers. To keep the original paper illustration, leave the image blank and edit the wording on its cards, stamp and handwritten note. Turn off **Show the opening illustration** for a text-only opening. The **About Shari** group has similar controls for its quote card or photo and lets you edit the quote and signature.
+
+## Reorder, hide or rename a homepage section
+
+In **Homepage → Page sections**, move a section up or down in the list. This sets its order below the opening headline and category strip. Expand a section and turn off **Show this section** to hide it while keeping its content for later.
+
+Edit **Navigation label** to change a menu item. An empty label leaves the section accessible on the page and removes its menu item. A hidden section also disappears from the menu. The **Section heading** field controls the title readers see on the page.
+
+To add a new section for an announcement or a few paragraphs, use **Add** in **Page sections** and choose **Custom text**. Give it a unique **Custom section address**, such as `events`, and fill in the heading and body. Set **Navigation label** if you want a menu item. You can add several custom sections, each with its own address and heading style.
+
+## Create a standalone page
+
+Open **Pages → New page** for a longer piece such as an FAQ, glossary, or contact page. Enter its title, optional introduction and page text. Use the text toolbar to format headings, lists and links. Choose **Show in the main menu**, **Show in the footer**, or both. A short menu label such as “FAQ” can point to a longer title such as “Frequently asked questions.”
+
+Set the status to **Published** and choose **Create entry**. A page first titled “Reading group” appears under `pages/reading-group/`. Changing its title later keeps the original address. To edit it, open its row under **Pages** and choose **Save** after making changes. Switching it to **Draft** removes its public page and menu links after the next build. You can share the direct address of a published page even when both menu switches are off.
+
+## Change categories
+
+- **Rename a category everywhere.** Open **Site settings → Categories**. Change the **Display name** from “World events” to “Breaking news” and keep the ID `world-events`. One save updates the category on article pages, cards and filters. After the build finishes, refresh Pages CMS for the post editor’s updated dropdown.
+- **Add a category.** Add a new item. Give it a display name and a unique ID using lowercase letters, numbers and hyphens, such as “Civil rights” and `civil-rights`. Save and refresh the editor after the build finishes.
+- **Change an existing ID in your browser.** Add the replacement category with a temporary, distinct display name. After it appears in the post editor, move each affected post and draft to the new category and save. Return to **Categories**, remove the old entry, then give the replacement its final display name. For a wording change alone, edit the display name.
+- **Retire a category.** Reassign the articles and drafts that use it before removing the category.
+
+## Change the publication name, logo or button labels
+
+Edit **Site name** and **Site tagline** in **Site settings**. Open **Branding and labels** to change the two parts of the wordmark, upload a logo, or set the browser icon. This screen also holds search prompts, navigation and footer buttons, the default byline, and the words around article content.
+
+## Change where contact buttons go
+
+In **Site settings**, update **Instagram profile link** or **Topic request form link** and save. For Google Forms, use the public responder link. Edit the button text and small caption under **Homepage → Topic request button**. To edit the form’s questions or read responses, open the form in its owner’s Google account.
+
+## For maintainers
+
+Pages CMS stores the theme, categories and shared settings in `content/site.json`. The homepage form writes to `content/homepage.json`. Brand assets and interface wording are configured in `content/interface.json`. The field names and options are in `.pages.yml`. The site generates `dist/` when it builds.
+
+For a bulk category ID migration, run `npm run category -- rename world-events breaking-news` from the repository root. This updates the site settings and every affected post together. Include all modified source files in the same commit. For layout changes beyond the CMS controls, edit the templates and stylesheet under `src/`, then run `npm run check` and `npm run build`.

@@ -4,8 +4,8 @@
 .studio-entry h1 {
   font-size: calc(clamp(3.5rem, 7vw, 6rem) * var(--font-scale, 1));
 }
-.studio-entry p {
-  max-width: 48ch;
+.studio-entry > p {
+  max-width: 52ch;
   margin-block: 1.5rem 2rem;
   font-size: calc(1.125rem * var(--font-scale, 1));
 }
@@ -20,6 +20,35 @@
 .guide-link {
   font-size: calc(1rem * var(--font-scale, 1));
 }
+.studio-entry h2 {
+  margin-top: 3.5rem;
+  font-size: calc(2rem * var(--font-scale, 1));
+}
+.editor-list {
+  max-width: 54rem;
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+}
+.editor-list li {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) 2fr;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.editor-list a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
+}
 .guide-link {
   margin-top: 2.5rem;
+}
+@media (max-width: 580px) {
+  .editor-list li {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
 }

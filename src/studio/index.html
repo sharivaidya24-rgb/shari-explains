@@ -3,25 +3,32 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Post Studio — Shari Explains</title>
-    <link rel="icon" href="../assets/favicon.svg" />
+    <title>{{STUDIO_LABEL}} — {{SITE_TITLE}}</title>
+    <link rel="icon" href="{{FAVICON}}" />
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="../theme.css" />
     <link rel="stylesheet" href="entry.css" />
   </head>
   <body>
     <header class="site-header wrap">
-      <a class="wordmark" href="../" aria-label="Shari Explains home">shari<span>explains.</span></a>
+      <a class="wordmark" href="../" aria-label="{{SITE_TITLE}} home">{{WORDMARK}}</a>
       <a class="text-link studio-home" href="../">View website</a>
     </header>
     <main class="wrap section studio-entry">
-      <h1>Post <em>Studio.</em></h1>
-      <p>Write a new explainer or update a published article in Pages CMS. Sign in with the account that has access to Shari Explains.</p>
+      <h1>{{STUDIO_LABEL}}</h1>
+      <p>Choose what you want to edit. Pages CMS will ask you to sign in with the account that has access to {{SITE_TITLE}}.</p>
       <div class="studio-links">
-        <a class="button" href="https://app.pagescms.org/github/sharivaidya24-rgb/shari-explains/main/collection/posts/new">Write a post</a>
-        <a class="text-link" href="https://app.pagescms.org/github/sharivaidya24-rgb/shari-explains/main/collection/posts">Edit an existing post</a>
+        <a class="button" href="{{CMS}}/collection/posts/new">Write a post</a>
+        <a class="text-link" href="{{CMS}}/collection/posts">Edit an existing post</a>
       </div>
-      <a class="text-link guide-link" href="../guide.html">How to publish a post</a>
+      <h2>Edit the website</h2>
+      <ul class="editor-list">
+        <li><a href="{{CMS}}/file/homepage">Homepage</a><p>Edit headlines and artwork, move or hide sections, and update research and resource links.</p></li>
+        <li><a href="{{CMS}}/file/site">Site settings</a><p>Change fonts, colors, spacing, category names, site introductions, and the topic request form link.</p></li>
+        <li><a href="{{CMS}}/file/interface">Branding and labels</a><p>Change the logo, browser icon, menu wording, search controls, and article labels.</p></li>
+        <li><a href="{{CMS}}/collection/pages">Pages</a><p>Create or edit a standalone page and choose how readers find it.</p></li>
+      </ul>
+      <a class="text-link guide-link" href="../guide.html">Publishing and editing guide</a>
     </main>
   </body>
 </html>

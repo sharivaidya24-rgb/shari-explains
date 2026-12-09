@@ -1,0 +1,147 @@
+{
+  "hero": {
+    "eyebrow": "Law. Politics. The world around us.",
+    "headline": "Big headlines.\nLet’s *make sense*\nof them.",
+    "align": "inherit",
+    "emphasis": "inherit",
+    "button": "Explore the explainers",
+    "aside": "Curiosity looks good on you.",
+    "ribbon": "Big questions, broken down.",
+    "artwork": {
+      "image": "",
+      "alt": "",
+      "backLabel": "THE BIG PICTURE",
+      "backText": "more context.\nless confusion.",
+      "frontLabel": "A FIELD GUIDE TO",
+      "frontText": "the world\nwe live in.",
+      "credit": "SHARI EXPLAINS",
+      "established": "EST. 2024",
+      "stampTop": "READ. QUESTION.",
+      "stampBottom": "UNDERSTAND.",
+      "annotation": "a little clarity\ngoes a long way",
+      "visible": true
+    }
+  },
+  "sections": [
+    {
+      "id": "explainers",
+      "visible": true,
+      "navLabel": "The explainers",
+      "eyebrow": "The reading list",
+      "heading": "Consider this *explained.*",
+      "align": "inherit",
+      "emphasis": "inherit",
+      "intro": "Start with a headline. Leave with a little more understanding."
+    },
+    {
+      "id": "research",
+      "visible": true,
+      "navLabel": "Research notes",
+      "eyebrow": "Behind the explainer",
+      "heading": "Don’t just take\nour word *for it.*",
+      "align": "inherit",
+      "emphasis": "inherit",
+      "intro": "Good questions deserve good sources. Read the original documents, explore the context, and keep digging."
+    },
+    {
+      "id": "about",
+      "visible": true,
+      "navLabel": "About Shari",
+      "eyebrow": "The person behind the posts",
+      "heading": "Hi, I’m *Shari.*",
+      "align": "inherit",
+      "emphasis": "inherit",
+      "intro": "This is a space for making complicated topics more approachable, connecting the dots, and finding the context that a headline can’t always give you."
+    },
+    {
+      "id": "resources",
+      "visible": true,
+      "navLabel": "Resources",
+      "eyebrow": "Stay curious",
+      "heading": "Keep the learning *going.*",
+      "align": "inherit",
+      "emphasis": "inherit",
+      "intro": "A few places to read, watch, and build your own understanding."
+    },
+    {
+      "id": "request",
+      "visible": true,
+      "navLabel": "",
+      "eyebrow": "Your curiosity belongs here",
+      "heading": "What should we explain *next?*",
+      "align": "inherit",
+      "emphasis": "inherit",
+      "intro": "A headline that doesn’t add up? A question you’ve been meaning to ask? Put it on our radar."
+    }
+  ],
+  "about": {
+    "lead": "Curious about the law.\nEven more curious about the world.",
+    "signoff": "Keep asking. Keep learning.",
+    "noteLabel": "A note from the curious side",
+    "note": "Understanding\nthe world starts\nwith asking\n*better questions.*",
+    "image": "",
+    "alt": "",
+    "signature": "shari explains.",
+    "instagramLabel": "Find me on Instagram",
+    "showNote": true
+  },
+  "request": {
+    "button": "Request a topic",
+    "caption": "A quick Google Form. No account needed."
+  },
+  "researchAside": "Follow the footnotes. ↘",
+  "researchLinks": [
+    {
+      "label": "Legislation · Primary source",
+      "title": "Read the bill, beyond the headline.",
+      "description": "Bill text, legislative actions, and congressional records.",
+      "url": "https://www.congress.gov/"
+    },
+    {
+      "label": "Law & rights · Primary source",
+      "title": "Go back to the Constitution.",
+      "description": "The Constitution, amendments, and legal analysis.",
+      "url": "https://constitution.congress.gov/"
+    },
+    {
+      "label": "World events · Primary source",
+      "title": "Start with the original framework.",
+      "description": "The United Nations Charter, chapter by chapter.",
+      "url": "https://www.un.org/en/about-us/un-charter"
+    }
+  ],
+  "resourceLinks": [
+    {
+      "badge": "PBS",
+      "label": "Watch & read",
+      "title": "PBS NewsHour",
+      "description": "Reporting and conversations about the stories shaping the world.",
+      "url": "https://www.pbs.org/newshour/"
+    },
+    {
+      "badge": "npr",
+      "label": "Listen & read",
+      "title": "NPR Politics",
+      "description": "Political reporting, interviews, and audio for your everyday reading list.",
+      "url": "https://www.npr.org/sections/politics/"
+    },
+    {
+      "badge": "POLITICO",
+      "label": "Follow the news",
+      "title": "POLITICO",
+      "description": "A closer look at politics, public policy, and the people making decisions.",
+      "url": "https://www.politico.com/"
+    },
+    {
+      "badge": "crash course",
+      "label": "Build the basics",
+      "title": "Crash Course",
+      "description": "Start with approachable video lessons on history, government, and more.",
+      "url": "https://www.youtube.com/@crashcourse"
+    }
+  ],
+  "footer": {
+    "tagline": "Less scrolling past.\nMore understanding.",
+    "notice": "For education and discussion. Not individual legal advice."
+  }
+}

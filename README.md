@@ -6,7 +6,7 @@ A static editorial website for law, politics, and world-event explainers, with a
 
 Open [Shari’s post editor](https://app.pagescms.org/github/sharivaidya24-rgb/shari-explains/main/collection/posts) in a browser. Choose **New post**, enter the story, select a cover and save it as **Draft** or **Published**. The website’s **Post Studio** link also opens the writing tools. See [Shari’s publishing guide](docs/HOW-TO-POST.md).
 
-For categories, global colors, text size, fonts and page sections, see [Editing the site](docs/EDITING-THE-SITE.md).
+Open [Post Studio](https://sharivaidya24-rgb.github.io/shari-explains/studio/) for the homepage, design, branding, article and standalone page forms. The [site editing guide](docs/EDITING-THE-SITE.md) explains how to edit body text, change fonts, align a heading, reorder sections and publish a page.
 
 ## Repository layout
 
@@ -22,7 +22,10 @@ src/                           Public website HTML, CSS, JavaScript
 studio/                        Optional local editing interface
 .pages.yml                     Browser editor configuration
 content/media/                 Uploaded covers
-content/site.json              Site-wide links and settings
+content/site.json              Site-wide links, categories and theme
+content/homepage.json          Homepage sections, artwork, body text and links
+content/interface.json         Logo, search, navigation and article labels
+content/pages/                 Standalone page records
 scripts/                       Build, local Studio server, validation
 docs/                          Plain-language publishing guide
 .github/workflows/pages.yml    Automatic build and GitHub Pages deployment

@@ -1,5 +1,6 @@
 {
   "title": "Shari Explains",
+  "tagline": "Make sense of the headlines.",
   "description": "Law, politics, and world events. A little less confusing.",
   "instagramUrl": "https://www.instagram.com/shari_explainslaw/",
   "requestFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdzPemHVRz1wI0mypRi1w7rdW-VyVFy8qBlwlFCcXhLea2CfA/viewform",
@@ -26,6 +27,15 @@
     "accent": "#dc4927",
     "muted": "#626760",
     "soft": "#e9e9df",
-    "fontScale": 1
+    "fontScale": 1,
+    "bodyFont": "dm-sans",
+    "headingFont": "editorial",
+    "headingAlign": "design",
+    "headingEmphasis": "editorial",
+    "bodyAlign": "design",
+    "bodyEmphasis": "editorial",
+    "readingWidth": "standard",
+    "sectionSpacing": "standard",
+    "archiveColumns": 3
   }
 }
