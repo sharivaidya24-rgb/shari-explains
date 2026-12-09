@@ -1,0 +1,32 @@
+.hero.single-column, .about-layout.single-column {
+  grid-template-columns: minmax(0, 1fr);
+}
+.homepage-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.section-heading > .section-description {
+  flex: 0 1 290px;
+  max-width: 290px;
+  font-size: calc(12px * var(--font-scale, 1));
+  line-height: 1.9;
+  padding-bottom: 5px;
+}
+.section-description p + p {
+  margin-top: 0.8em;
+}
+@media (max-width: 760px) {
+  .section-heading > .section-description { max-width: 100%; flex: auto; }
+}
+
+.homepage-text-section h2 {
+  margin-block: 0.25em 0.5em;
+}
+.homepage-text-body {
+  max-width: 68ch;
+  line-height: 1.75;
+}
+.homepage-text-body p + p {
+  margin-top: 1em;
+}

@@ -4,7 +4,7 @@ import { defaultCover, validCoverName, validPostId } from "./posts.mjs";
 
 // Keep public cover URLs relative to each article on both Pages and local previews.
 // A CMS upload is stored once in content/media and copied only when a post uses it.
-function uploadPath(value) {
+export function uploadPath(value) {
   const prefix = "/uploads/";
   const relative = typeof value === "string" && value.startsWith(prefix)
     ? value.slice(prefix.length)

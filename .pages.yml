@@ -9,6 +9,47 @@ media:
     rename: random
 
 content:
+  - name: pages
+    label: Pages
+    type: collection
+    path: content/pages
+    filename: '{primary}.json'
+    format: json
+    subfolders: false
+    create: { label: New page }
+    operations: { rename: false }
+    view:
+      primary: title
+      fields: [title, status]
+      search: [title, intro]
+      default: { sort: title, order: asc }
+    fields:
+      - name: title
+        label: Page title
+        type: string
+        required: true
+        description: On first save, the title sets the page address. Later title changes keep that address.
+        options: { maxlength: 240 }
+      - { name: intro, label: Short introduction, type: text }
+      - name: body
+        label: Page text
+        type: rich-text
+        required: true
+        options: { format: markdown, media: false }
+      - { name: navLabel, label: Short menu or footer label, type: string, description: Leave empty to use the page title. }
+      - { name: showInNav, label: Show in the main menu, type: boolean, default: false }
+      - { name: showInFooter, label: Show in the footer, type: boolean, default: true }
+      - name: status
+        label: Status
+        type: select
+        default: draft
+        required: true
+        description: Choose Published to show this page on the website. Switch it back to Draft to take it offline.
+        options:
+          values:
+            - { value: draft, label: Draft }
+            - { value: published, label: Published }
+
   - name: posts
     label: Posts
     type: collection
@@ -77,7 +118,7 @@ content:
             type: string
             required: true
             pattern: { regex: '^https?://\S+$', message: Enter the full web address. }
-      - { name: author, label: Byline, type: string, default: Shari Explains }
+      - { name: author, label: Byline, type: string, description: Leave empty to use the publication default. }
       - { name: caption, label: Original Instagram introduction, type: text }
       - { name: archived, label: Show archive notice, type: boolean, default: false }
       - name: status
@@ -91,6 +132,168 @@ content:
             - { value: draft, label: Draft }
             - { value: published, label: Published }
 
+  - name: homepage
+    label: Homepage
+    type: file
+    path: content/homepage.json
+    format: json
+    operations: { create: false, delete: false }
+    fields:
+      - name: hero
+        label: Top of page
+        type: object
+        description: Edit the opening headline and its labels here. The paragraph below the headline is in Site settings under Homepage introduction.
+        fields:
+          - { name: eyebrow, label: Small label above the headline, type: string }
+          - name: headline
+            label: Main headline
+            type: text
+            required: true
+            description: 'Press Enter for a line break. Put a word between asterisks, like `*headlines*`, for emphasis.'
+          - { name: button, label: Reading list button text, type: string }
+          - { name: aside, label: Note beside the button, type: string }
+          - { name: ribbon, label: Text on the category strip, type: string }
+          - name: artwork
+            label: Opening illustration
+            type: object
+            description: Choose an image to replace the paper illustration, or edit the words on its paper cards and stamp.
+            fields:
+              - { name: visible, label: Show the opening illustration, type: boolean, default: true }
+              - { name: image, label: Replacement image, type: image, options: { media: covers } }
+              - { name: alt, label: Image description, type: string }
+              - { name: backLabel, label: Back card label, type: string }
+              - { name: backText, label: Back card text, type: text }
+              - { name: frontLabel, label: Front card label, type: string }
+              - { name: frontText, label: Front card text, type: text }
+              - { name: credit, label: Credit on the front card, type: string }
+              - { name: established, label: Date or note beside the credit, type: string }
+              - { name: stampTop, label: Top of stamp, type: string }
+              - { name: stampBottom, label: Bottom of stamp, type: string }
+              - { name: annotation, label: Handwritten note, type: text }
+          - name: align
+            label: Headline alignment
+            type: select
+            default: inherit
+            options:
+              values: [{ value: inherit, label: Use site setting }, { value: left, label: Left }, { value: center, label: Center }, { value: right, label: Right }]
+          - name: emphasis
+            label: Headline italics
+            type: select
+            default: inherit
+            options:
+              values: [{ value: inherit, label: Use site setting }, { value: editorial, label: Italicize marked words }, { value: italic, label: Italicize entire heading }, { value: upright, label: Make entire heading upright }]
+      - name: sections
+        label: Page sections
+        type: object
+        description: Move sections up or down, edit their text, or add a Custom text section with its own heading, paragraphs and menu link.
+        list:
+          collapsible: { collapsed: true, summary: '{index}. {heading}' }
+        fields:
+          - name: id
+            label: Section type
+            type: select
+            required: true
+            default: text
+            description: Choose Custom text for a new section. Each of the five built-in section types can appear once.
+            options:
+              values:
+                - { value: text, label: Custom text }
+                - { value: explainers, label: Article archive }
+                - { value: research, label: Research links }
+                - { value: about, label: About }
+                - { value: resources, label: Further reading }
+                - { value: request, label: Topic requests }
+          - name: anchor
+            label: Custom section address
+            type: string
+            description: 'For Custom text, enter a unique address such as events or book-club. This is the part after # in a link to this section. Leave blank for the five built-in sections.'
+            pattern: { regex: '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$', message: Start with a lowercase letter and use letters or numbers separated by single hyphens. }
+          - { name: visible, label: Show this section, type: boolean, default: true }
+          - name: navLabel
+            label: Navigation label
+            type: string
+            description: Leave empty to omit this section from the navigation.
+          - { name: eyebrow, label: Small label above the heading, type: string }
+          - name: heading
+            label: Section heading
+            type: text
+            required: true
+            description: 'Press Enter for a line break. Put a word between asterisks, like `*explained*`, for emphasis.'
+          - { name: intro, label: Section body text, type: text }
+          - name: align
+            label: Heading alignment
+            type: select
+            default: inherit
+            options:
+              values: [{ value: inherit, label: Use site setting }, { value: left, label: Left }, { value: center, label: Center }, { value: right, label: Right }]
+          - name: emphasis
+            label: Heading italics
+            type: select
+            default: inherit
+            options:
+              values: [{ value: inherit, label: Use site setting }, { value: editorial, label: Italicize marked words }, { value: italic, label: Italicize entire heading }, { value: upright, label: Make entire heading upright }]
+      - name: researchAside
+        label: Note below the research introduction
+        type: string
+      - name: researchLinks
+        label: Research links
+        type: object
+        description: Add a source or change the order of the numbered links in the research section.
+        list:
+          collapsible: { collapsed: true, summary: '{title}' }
+        fields:
+          - { name: title, label: Link title, type: string, required: true }
+          - { name: label, label: Small label above the title, type: string }
+          - { name: description, label: Description, type: text }
+          - name: url
+            label: Web address
+            type: string
+            required: true
+            pattern: { regex: '^https?://[^\s/?#]+[^\s]*$', message: 'Enter a full web address beginning with https:// or http://.' }
+      - name: about
+        label: About Shari
+        type: object
+        description: The biography paragraph is in Site settings under About Shari introduction. The closing paragraph is in Page sections under about.
+        fields:
+          - { name: showNote, label: Show the quote card or image, type: boolean, default: true }
+          - { name: lead, label: Opening lines, type: text }
+          - { name: signoff, label: Sign-off, type: string }
+          - { name: noteLabel, label: Label on the quote card, type: string }
+          - { name: note, label: Quote card text, type: text }
+          - { name: signature, label: Signature on the quote card, type: string }
+          - { name: instagramLabel, label: Instagram link text, type: string }
+          - { name: image, label: Replacement for the quote card, type: image, options: { media: covers } }
+          - { name: alt, label: Image description, type: string }
+      - name: resourceLinks
+        label: Further reading cards
+        type: object
+        description: Add a card, edit its text or web address, or move it within the resources section.
+        list:
+          collapsible: { collapsed: true, summary: '{title}' }
+        fields:
+          - { name: title, label: Card title, type: string, required: true }
+          - { name: label, label: Small label above the title, type: string }
+          - { name: description, label: Card body text, type: text }
+          - { name: badge, label: Badge text, type: string }
+          - name: url
+            label: Web address
+            type: string
+            required: true
+            pattern: { regex: '^https?://[^\s/?#]+[^\s]*$', message: 'Enter a full web address beginning with https:// or http://.' }
+      - name: request
+        label: Topic request button
+        type: object
+        description: Change the Google Form address in Site settings.
+        fields:
+          - { name: button, label: Button text, type: string }
+          - { name: caption, label: Text below the button, type: string }
+      - name: footer
+        label: Footer
+        type: object
+        fields:
+          - { name: tagline, label: Tagline beside the site name, type: text }
+          - { name: notice, label: Footer notice, type: text }
+
   - name: site
     label: Site settings
     type: file
@@ -98,6 +301,16 @@ content:
     format: json
     operations: { create: false, delete: false }
     fields:
+      - name: title
+        label: Site name
+        type: string
+        required: true
+        options: { maxlength: 120 }
+      - name: tagline
+        label: Site tagline
+        type: string
+        description: This follows the site name in the homepage browser tab.
+        options: { maxlength: 240 }
       - name: description
         label: Site description
         type: text
@@ -113,6 +326,13 @@ content:
         type: text
         required: true
         options: { maxlength: 1500 }
+      - name: instagramUrl
+        label: Instagram profile link
+        component: websiteLink
+      - name: requestFormUrl
+        label: Topic request form link
+        description: Paste the public link readers use to fill out your Google Form.
+        component: websiteLink
       - name: categories
         label: Categories
         type: object
@@ -147,8 +367,281 @@ content:
             required: true
             description: Use 1 for the original size, 1.1 for 10% larger, or 0.9 for 10% smaller.
             options: { min: 0.8, max: 1.3 }
+          - name: bodyFont
+            label: Body font
+            type: select
+            default: dm-sans
+            required: true
+            options:
+              values:
+                - { value: dm-sans, label: DM Sans }
+                - { value: libre-caslon, label: Libre Caslon Display }
+                - { value: georgia, label: Georgia }
+                - { value: system, label: System sans serif }
+                - { value: monospace, label: Monospace }
+          - name: headingFont
+            label: Heading font
+            type: select
+            default: editorial
+            required: true
+            options:
+              values:
+                - { value: editorial, label: Original editorial pairing }
+                - { value: dm-sans, label: DM Sans }
+                - { value: libre-caslon, label: Libre Caslon Display }
+                - { value: georgia, label: Georgia }
+                - { value: system, label: System sans serif }
+                - { value: monospace, label: Monospace }
+          - name: headingAlign
+            label: Heading alignment
+            type: select
+            default: design
+            required: true
+            description: Applies across the website unless a homepage heading has its own setting.
+            options:
+              values:
+                - { value: design, label: Original layout }
+                - { value: left, label: Left }
+                - { value: center, label: Center }
+                - { value: right, label: Right }
+          - name: headingEmphasis
+            label: Heading emphasis
+            type: select
+            default: editorial
+            required: true
+            options:
+              values:
+                - { value: editorial, label: Italicize emphasized words }
+                - { value: upright, label: All upright }
+                - { value: italic, label: All italic }
+          - name: bodyAlign
+            label: Paragraph alignment
+            type: select
+            default: design
+            required: true
+            description: Align the text in articles and homepage paragraphs.
+            options:
+              values:
+                - { value: design, label: Original layout }
+                - { value: left, label: Left }
+                - { value: center, label: Center }
+                - { value: right, label: Right }
+          - name: bodyEmphasis
+            label: Paragraph emphasis
+            type: select
+            default: editorial
+            required: true
+            options:
+              values:
+                - { value: editorial, label: Keep the writer’s italics }
+                - { value: upright, label: All upright }
+                - { value: italic, label: All italic }
+          - name: readingWidth
+            label: Article reading width
+            type: select
+            default: standard
+            required: true
+            options: { values: [narrow, standard, wide] }
+          - name: sectionSpacing
+            label: Spacing between homepage sections
+            type: select
+            default: standard
+            required: true
+            options: { values: [compact, standard, roomy] }
+          - name: archiveColumns
+            label: Article cards per row
+            type: number
+            default: 3
+            required: true
+            description: Choose 2, 3, or 4. Smaller screens automatically show fewer cards.
+            options: { min: 2, max: 4 }
+
+  - name: interface
+    label: Branding and labels
+    type: file
+    path: content/interface.json
+    format: json
+    fields:
+      - name: brand
+        label: Logo and wordmark
+        type: object
+        fields:
+          - name: wordmarkStart
+            label: Wordmark first part
+            type: string
+          - name: wordmarkEnd
+            label: Wordmark accent
+            type: string
+          - name: logo
+            label: Logo image
+            type: image
+            options: { media: covers }
+          - name: icon
+            label: Browser tab icon
+            type: image
+            options: { media: covers }
+      - name: nav
+        label: Shared navigation
+        type: object
+        fields:
+          - name: skip
+            label: Skip link
+            type: string
+            required: true
+          - name: menu
+            label: Mobile menu
+            type: string
+            required: true
+          - name: open
+            label: Open menu label
+            type: string
+            required: true
+          - name: close
+            label: Close menu label
+            type: string
+            required: true
+          - name: label
+            label: Menu accessibility label
+            type: string
+            required: true
+          - name: request
+            label: Header request button
+            type: string
+            required: true
+          - name: social
+            label: Footer social link
+            type: string
+            required: true
+          - name: contact
+            label: Footer contact link
+            type: string
+            required: true
+          - name: studio
+            label: Editor link
+            type: string
+            required: true
+          - name: top
+            label: Back to top link
+            type: string
+            required: true
+      - name: archive
+        label: Search and article library
+        type: object
+        fields:
+          - name: all
+            label: All categories button
+            type: string
+            required: true
+          - name: filter
+            label: Filter accessibility label
+            type: string
+            required: true
+          - name: search
+            label: Search label
+            type: string
+            required: true
+          - name: placeholder
+            label: Search placeholder
+            type: string
+            required: true
+          - name: loading
+            label: Loading message
+            type: string
+            required: true
+          - name: emptyHeading
+            label: Empty results heading
+            type: string
+            required: true
+          - name: emptyText
+            label: Empty results paragraph
+            type: string
+            required: true
+          - name: clear
+            label: Reset search button
+            type: string
+            required: true
+          - name: noScript
+            label: Search help
+            type: string
+            required: true
+          - name: browse
+            label: Archive list link
+            type: string
+            required: true
+          - name: singular
+            label: One result
+            type: string
+            required: true
+          - name: plural
+            label: Multiple results
+            type: string
+            required: true
+          - name: countSuffix
+            label: Result count ending
+            type: string
+            required: true
+          - name: matching
+            label: Search result wording
+            type: string
+            required: true
+          - name: unavailable
+            label: Loading error
+            type: text
+            required: true
+          - name: index
+            label: Archive page heading
+            type: string
+            required: true
+      - name: article
+        label: Article pages
+        type: object
+        fields:
+          - name: author
+            label: Default byline
+            type: string
+            required: true
+          - name: by
+            label: Byline prefix
+            type: string
+            required: true
+          - name: minutes
+            label: Reading time suffix
+            type: string
+            required: true
+          - name: back
+            label: Return link
+            type: string
+            required: true
+          - name: archiveNotice
+            label: Archive notice
+            type: text
+            required: true
+          - name: sourcesLabel
+            label: Sources eyebrow
+            type: string
+            required: true
+          - name: sourcesTitle
+            label: Sources heading
+            type: string
+            required: true
+          - name: nextLabel
+            label: Closing eyebrow
+            type: string
+            required: true
+          - name: nextHeading
+            label: Closing heading
+            type: string
+            required: true
+            description: Use asterisks around a word for emphasis.
+          - name: more
+            label: More articles link
+            type: string
+            required: true
 
 components:
+  websiteLink:
+    type: string
+    pattern: { regex: '^https://[^\s\\]+$', message: Enter a complete HTTPS web address. }
   color:
     type: string
     required: true

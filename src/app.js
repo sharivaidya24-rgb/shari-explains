@@ -1,6 +1,7 @@
 const grid = document.querySelector("#post-grid");
 const search = document.querySelector("#search");
 const count = document.querySelector("#result-count");
+const labels = grid ? JSON.parse(grid.dataset.labels) : {};
 let posts = [];
 let activeCategory = "All";
 const formatDate = (value) =>
@@ -30,7 +31,7 @@ function renderPosts() {
     picture.className = "card-image";
     const img = document.createElement("img");
     img.src = `posts/${post.id}/${post.cover}`;
-    img.alt = post.coverAlt || `Cover artwork for ${post.title}`;
+    img.alt = post.coverAlt || post.title;
     img.loading = "lazy";
     img.decoding = "async";
     const arrow = document.createElement("span");
@@ -53,12 +54,12 @@ function renderPosts() {
     excerpt.textContent = post.excerpt || "";
     const footer = document.createElement("span");
     footer.className = "card-footer";
-    footer.textContent = `${post.readingMinutes} min read`;
+    footer.textContent = `${post.readingMinutes} ${labels.minutes}`;
     card.append(picture, meta, title, excerpt, footer);
     grid.append(card);
   });
   document.querySelector("#empty-state").hidden = matches.length !== 0;
-  count.textContent = `${matches.length} ${matches.length === 1 ? "explainer" : "explainers"}${query ? ` matching “${search.value.trim()}”` : " to explore"}`;
+  count.textContent = `${matches.length} ${matches.length === 1 ? labels.singular : labels.plural} ${query ? `${labels.matching} “${search.value.trim()}”` : labels.countSuffix}`;
 }
 
 document.querySelectorAll("[data-category]").forEach((button) =>
@@ -72,8 +73,8 @@ document.querySelectorAll("[data-category]").forEach((button) =>
     renderPosts();
   }),
 );
-search.addEventListener("input", renderPosts);
-document.querySelector("#clear-search").addEventListener("click", () => {
+search?.addEventListener("input", renderPosts);
+document.querySelector("#clear-search")?.addEventListener("click", () => {
   search.value = "";
   activeCategory = "All";
   document
@@ -88,30 +89,30 @@ document.querySelector("#clear-search").addEventListener("click", () => {
   search.focus();
 });
 const menu = document.querySelector(".menu-toggle");
-menu.addEventListener("click", () => {
+menu?.addEventListener("click", () => {
   const open = menu.getAttribute("aria-expanded") !== "true";
   menu.setAttribute("aria-expanded", String(open));
-  menu.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  menu.setAttribute("aria-label", open ? menu.dataset.close : menu.dataset.open);
   document.querySelector("#navigation").classList.toggle("is-open", open);
 });
 document.querySelectorAll("#navigation a").forEach((link) =>
   link.addEventListener("click", () => {
     menu.setAttribute("aria-expanded", "false");
-    menu.setAttribute("aria-label", "Open menu");
+    menu.setAttribute("aria-label", menu.dataset.open);
     document.querySelector("#navigation").classList.remove("is-open");
   }),
 );
 document.querySelector("#year").textContent = new Date().getFullYear();
-try {
+async function loadArchive() {
   const response = await fetch("posts.json");
   if (!response.ok) throw new Error("Archive unavailable");
   posts = await response.json();
   renderPosts();
-} catch {
-  grid.textContent =
-    "The reading list couldn’t load. Please refresh, or open the article index below.";
+}
+if (grid) loadArchive().catch(() => {
+  grid.textContent = labels.unavailable + " ";
   const fallback = document.createElement("a");
   fallback.href = "posts/index.html";
-  fallback.textContent = "Browse all articles →";
+  fallback.textContent = labels.browse + " →";
   grid.append(fallback);
-}
+});

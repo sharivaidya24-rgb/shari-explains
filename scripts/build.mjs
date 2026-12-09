@@ -16,6 +16,12 @@ import {
 import { validatePost } from "./posts.mjs";
 import { coverFile, readPostFile } from "./post-files.mjs";
 import { readSettings, themeCSS } from "./site-config.mjs";
+import { readHomepage, renderHomepage, archiveHref } from "./homepage.mjs";
+import { readInterface, siteIdentity, pageLabels, fillTemplate } from "./interface.mjs";
+import { copySiteImage } from "./site-media.mjs";
+import { readPages, pageLinks, writePages } from "./extra-pages.mjs";
+import { readerDocument } from "./reader-document.mjs";
+
 export const root = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -25,33 +31,37 @@ export async function build(projectRoot = root) {
   await mkdir(out, { recursive: true });
   // Remove the old locally served editor assets from incremental public builds.
   await rm(path.join(out, "studio"), { recursive: true, force: true });
+  await rm(path.join(out, "assets/media"), { recursive: true, force: true });
   await cp(path.join(projectRoot, "src"), out, { recursive: true });
   const config = await readSettings(projectRoot);
-  const homepage = await readFile(path.join(projectRoot, "src/index.html"), "utf8");
-  await writeFile(
-    path.join(out, "index.html"),
-    homepage
-      .replaceAll("{{SITE_DESCRIPTION}}", escapeHTML(config.description))
-      .replaceAll("{{REQUEST_FORM_URL}}", escapeHTML(config.requestFormUrl))
-      .replaceAll("{{INSTAGRAM_URL}}", escapeHTML(config.instagramUrl))
-      .replaceAll("{{HERO_INTRO}}", escapeHTML(config.heroIntro))
-      .replaceAll("{{ABOUT_INTRO}}", escapeHTML(config.aboutIntro))
-      .replace(
-        "{{CATEGORY_FILTERS}}",
-        config.categories
-          .map(
-            (c) =>
-              `<button data-category="${escapeHTML(c.id)}" aria-pressed="false">${escapeHTML(c.label)}</button>`,
-          )
-          .join(""),
-      )
-      .replace(
-        "{{CATEGORY_RIBBON}}",
-        config.categories
-          .map((c) => escapeHTML(c.label.toUpperCase()))
-          .join(" <b>✳</b> "),
-      ),
-  );
+  const page = await readHomepage(projectRoot);
+  const copy = await readInterface(projectRoot);
+  const identity = await siteIdentity(projectRoot, out, config, copy);
+  const pages = await readPages(projectRoot);
+  const labels = {
+    ...pageLabels(config, copy, identity),
+    PAGE_NAV_LINKS: pageLinks(pages, "nav", ""),
+    PAGE_FOOTER_LINKS: pageLinks(pages, "footer", ""),
+  };
+  for (const [file, prefix] of [["guide.html", ""], ["studio/index.html", "../"]]) {
+    const source = await readFile(path.join(projectRoot, "src", file), "utf8");
+    await writeFile(path.join(out, file), fillTemplate(source, pageLabels(config, copy, identity, prefix)));
+  }
+  const context = { config, homepage: page, identity, copy };
+  await writePages(out, pages, context);
+  function documentAt(prefix, document) {
+    return readerDocument({
+      ...context, ...document, prefix, navigation: pageLinks(pages, "nav", prefix),
+      footerLinks: pageLinks(pages, "footer", prefix),
+    });
+  }
+  const heroImage = page.hero.artwork?.visible !== false
+    ? await copySiteImage(projectRoot, out, page.hero.artwork?.image) : "";
+  const showAbout = page.sections?.some(section => section.id === "about" && section.visible !== false);
+  const aboutImage = showAbout && page.about?.showNote !== false
+    ? await copySiteImage(projectRoot, out, page.about?.image) : "";
+  const template = await readFile(path.join(projectRoot, "src/index.html"), "utf8");
+  await writeFile(path.join(out, "index.html"), renderHomepage(template, config, page, { heroImage, aboutImage, labels }));
   await writeFile(path.join(out, "theme.css"), themeCSS(config.theme));
   await writeFile(path.join(out, "site.json"), JSON.stringify(config));
   const entries = await readdir(path.join(projectRoot, "posts"), {
@@ -73,8 +83,16 @@ export async function build(projectRoot = root) {
     const dest = path.join(out, "posts", post.id);
     await mkdir(dest);
     await cp(await coverFile(projectRoot, post), path.join(dest, post.cover));
-    const article = renderArticle(post, post.cover);
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHTML(post.title)} — Shari Explains</title><meta name="description" content="${escapeHTML(post.excerpt || post.title)}"><meta name="theme-color" content="#f5f2eb"><link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../../theme.css"><link rel="icon" href="../../assets/favicon.svg"></head><body><a class="skip-link" href="#article">Skip to article</a><header class="site-header wrap"><a class="wordmark" href="../../">shari<span>explains<span class="orange">.</span></span></a><nav aria-label="Article navigation" class="article-navigation"><a href="../../#explainers">The explainers</a><a href="../../#research">Research notes</a></nav><a class="button button-small header-request" href="${escapeHTML(config.requestFormUrl)}" target="_blank" rel="noopener noreferrer">Request a topic ↗</a></header><main class="wrap" id="article"><div class="article-header"><a class="back-link" href="../../#explainers">← Back to the explainers</a></div><article>${article}</article></main><aside class="article-bottom"><p class="eyebrow">There’s always more to understand</p><h2>Stay <em>curious.</em></h2><a class="button" href="../../#explainers">More explainers ↗</a></aside><footer class="site-footer"><div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} Shari Explains</span><span>For education and discussion. Not individual legal advice.</span><a href="../../studio/">Post Studio ↗</a></div></footer></body></html>`;
+    const article = renderArticle(post, post.cover, copy.article);
+    const archive = archiveHref(page, "../../");
+    const text = copy.article;
+    const closingHeading = escapeHTML(text.nextHeading).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    const html = documentAt("../../", {
+      title: post.title, description: post.excerpt || post.title,
+      main: `<main class="wrap" id="main"><div class="article-header"><a class="back-link" href="${archive}">← ${escapeHTML(text.back)}</a></div>
+        <article>${article}</article></main><aside class="article-bottom"><p class="eyebrow">${escapeHTML(text.nextLabel)}</p>
+        <h2>${closingHeading}</h2><a class="button" href="${archive}">${escapeHTML(text.more)} ↗</a></aside>`,
+    });
     await writeFile(path.join(dest, "index.html"), html);
     posts.push({ ...post, readingMinutes: readingTime(post) });
   }
@@ -91,7 +109,11 @@ export async function build(projectRoot = root) {
   );
   await writeFile(
     path.join(out, "posts/index.html"),
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>All explainers — Shari Explains</title><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../theme.css"><main class="wrap section"><a href="../">← Home</a><h1>All explainers</h1><ul>${posts.map((p) => `<li><a href="${p.id}/">${escapeHTML(p.title)}</a></li>`).join("")}</ul></main></html>`,
+    documentAt("../", {
+      title: copy.archive.index, description: config.description,
+      main: `<main id="main" class="wrap section"><h1>${escapeHTML(copy.archive.index)}</h1>
+        <ul>${posts.map(p => `<li><a href="${encodeURIComponent(p.id)}/">${escapeHTML(p.title)}</a></li>`).join("")}</ul></main>`,
+    }),
   );
   console.log(`Built ${posts.length} articles → dist/`);
   return posts;

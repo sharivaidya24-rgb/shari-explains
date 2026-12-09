@@ -35,7 +35,7 @@ export const readingTime = (post) =>
         220,
     ),
   );
-export function renderArticle(post, imageURL) {
+export function renderArticle(post, imageURL, labels = {}) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(post.date)
     ? new Intl.DateTimeFormat("en-US", {
         month: "long",
@@ -44,14 +44,14 @@ export function renderArticle(post, imageURL) {
         timeZone: "UTC",
       }).format(new Date(post.date + "T12:00:00Z"))
     : "Draft";
-  return `<header class="article-masthead"><p class="eyebrow">${escapeHTML(post.categoryLabel || post.category || "Explainer")}</p><h1>${escapeHTML(post.title || "Your headline goes here")}</h1>${post.excerpt ? `<p class="article-deck">${escapeHTML(post.excerpt)}</p>` : ""}<div class="byline"><span>By ${escapeHTML(post.author || "Shari Explains")}</span><span>${date}</span><span>${readingTime(post)} min read</span></div></header>
+  return `<header class="article-masthead"><p class="eyebrow">${escapeHTML(post.categoryLabel || post.category || "Explainer")}</p><h1>${escapeHTML(post.title || "Your headline goes here")}</h1>${post.excerpt ? `<p class="article-deck">${escapeHTML(post.excerpt)}</p>` : ""}<div class="byline"><span>${escapeHTML(labels.by ?? "By")} ${escapeHTML(post.author || labels.author || "")}</span><span>${date}</span><span>${readingTime(post)} ${escapeHTML(labels.minutes ?? "min read")}</span></div></header>
   ${imageURL ? `<figure class="article-cover"><img src="${escapeHTML(imageURL)}" alt="${escapeHTML(post.coverAlt || post.title)}"></figure>` : ""}
-  <div class="article-body">${post.archived ? '<p class="archive-note">From the Shari Explains archive. This article reproduces the text of the original post and reflects its publication date. It has not been updated to reflect later developments.</p>' : ""}
+  <div class="article-body">${post.archived ? `<p class="archive-note">${escapeHTML(labels.archiveNotice ?? "From the archive. This article reflects its original publication date.")}</p>` : ""}
   ${post.caption ? `<div class="article-caption">${renderBody(post.caption)}</div>` : ""}
   ${renderBody(post.body || "")}
   ${
     post.sources?.length
-      ? `<section class="article-sources"><p class="eyebrow">The paper trail</p><h2>Sources & further reading</h2><ul>${post.sources
+      ? `<section class="article-sources"><p class="eyebrow">${escapeHTML(labels.sourcesLabel ?? "The paper trail")}</p><h2>${escapeHTML(labels.sourcesTitle ?? "Sources & further reading")}</h2><ul>${post.sources
           .filter((s) => validURL(s.url))
           .map(
             (s) =>

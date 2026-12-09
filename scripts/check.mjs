@@ -7,6 +7,8 @@ import { savePost, readPost } from "./studio-store.mjs";
 import { renderArticle, renderBody } from "../src/shared/article.mjs";
 import { build, root } from "./build.mjs";
 import { readSettings, saveSettings, themeCSS } from "./site-config.mjs";
+import { readHomepage } from "./homepage.mjs";
+import { readInterface } from "./interface.mjs";
 import { renameCategory } from "./category.mjs";
 const temp = await mkdtemp(path.join(os.tmpdir(), "shari-post-check-"));
 const post = {
@@ -209,6 +211,49 @@ try {
   await assert.rejects(readdir(publishedFolder), { code: "ENOENT" });
   checks++;
   console.log("✓ Editing preserves CMS uploads and article URLs, and unpublishing removes old output");
+  // Exercise the same file formats the browser editor commits, without publishing fixtures.
+  const homepage = await readHomepage(root);
+  const libraryPage = {
+    id: "text", anchor: "editors-note", heading: "Editor’s *note*", navLabel: "Notes",
+    intro: "First paragraph.\n\nSecond paragraph.", align: "center", emphasis: "upright",
+  };
+  const changedHome = { ...homepage, sections: [libraryPage], hero: { ...homepage.hero, headline: "Headline <test>" } };
+  await writeFile(path.join(temp, "content/homepage.json"), JSON.stringify(changedHome));
+  const labels = await readInterface(root);
+  labels.brand.logo = "/uploads/selected.png";
+  labels.article.nextLabel = "Next in the series";
+  await writeFile(path.join(temp, "content/interface.json"), JSON.stringify(labels));
+  const customDir = path.join(temp, "content/pages");
+  await mkdir(customDir);
+  const extra = { title: "Our mission", body: "First.\n\n**Second** paragraph.", showInNav: true, status: "published" };
+  const customFile = path.join(customDir, "mission.json");
+  await writeFile(customFile, JSON.stringify(extra));
+  await build(temp);
+  const homeHTML = await readFile(path.join(output, "index.html"), "utf8");
+  check("Homepage body, section controls, selected logo and custom-page links reach readers", () => {
+    assert.match(homeHTML, /Headline &lt;test&gt;/);
+    assert.match(homeHTML, /id="editors-note"/);
+    assert.match(homeHTML, /data-align="center" data-emphasis="upright"/);
+    assert.match(homeHTML, /<p>First paragraph\.<\/p>\s*<p>Second paragraph\.<\/p>/);
+    assert.match(homeHTML, /href="pages\/mission\/"/);
+    assert.match(homeHTML, /assets\/media\/selected.png/);
+    assert.doesNotMatch(homeHTML, /id="explainers"/);
+  });
+  const pageFile = path.join(output, "pages/mission/index.html");
+  assert.match(await readFile(pageFile, "utf8"), /<strong>Second<\/strong>/);
+  assert.match(await readFile(path.join(output, "posts/default-image/index.html"), "utf8"), /Next in the series/);
+  await writeFile(customFile, JSON.stringify({ ...extra, title: "Renamed page" }));
+  await build(temp);
+  assert.match(await readFile(pageFile, "utf8"), /<h1>Renamed page<\/h1>/);
+  await writeFile(customFile, JSON.stringify({ ...extra, status: "draft" }));
+  labels.brand.logo = "";
+  await writeFile(path.join(temp, "content/interface.json"), JSON.stringify(labels));
+  await build(temp);
+  await assert.rejects(readFile(pageFile), { code: "ENOENT" });
+  await assert.rejects(readFile(path.join(output, "assets/media/selected.png")), { code: "ENOENT" });
+  checks++;
+  console.log("✓ Renaming preserves a page URL, and unpublishing removes the page and navigation entry");
+  assert.doesNotMatch(await readFile(path.join(output, "index.html"), "utf8"), /href="pages\/mission\/"/);
   const posts = await build();
   for (const article of posts) {
     const html = await readFile(
@@ -225,8 +270,9 @@ try {
     `✓ ${posts.length} complete article pages build without Instagram embeds or post links`,
   );
   const index = await readFile(path.join(root, "dist/index.html"), "utf8");
-  assert(index.includes(site.requestFormUrl.replaceAll("&", "&amp;")));
-  assert(index.includes('id="explainers"'));
+  if (site.requestFormUrl) assert(index.includes(site.requestFormUrl.replaceAll("&", "&amp;").replaceAll("\"", "&quot;").replaceAll("'", "&#39;")));
+  const showArchive = homepage.sections.some(section => section.id === "explainers" && section.visible !== false);
+  assert.equal(index.includes('id="explainers"'), showArchive);
   checks++;
   console.log("✓ Site includes the live Google Form and explainer archive");
   console.log(`\n${checks} checks passed.`);

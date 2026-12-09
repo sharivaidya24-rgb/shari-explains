@@ -1,0 +1,50 @@
+{
+  "brand": {
+    "wordmarkStart": "shari",
+    "wordmarkEnd": "explains.",
+    "logo": "",
+    "icon": ""
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "open": "Open menu",
+    "close": "Close menu",
+    "label": "Main navigation",
+    "request": "Request a topic",
+    "social": "Instagram",
+    "contact": "Topic requests & contact",
+    "studio": "Post Studio",
+    "top": "Back to top"
+  },
+  "archive": {
+    "all": "All topics",
+    "filter": "Filter by topic",
+    "search": "Search explainers",
+    "placeholder": "Find an explainer…",
+    "loading": "Loading the reading list…",
+    "emptyHeading": "No explainers found—yet.",
+    "emptyText": "Try another search, or suggest a topic you’d like us to cover.",
+    "clear": "Clear filters",
+    "noScript": "Please enable JavaScript to use search.",
+    "browse": "Browse all articles",
+    "singular": "explainer",
+    "plural": "explainers",
+    "countSuffix": "to explore",
+    "matching": "matching",
+    "unavailable": "The reading list couldn’t load. Please refresh, or open the article index below.",
+    "index": "All explainers"
+  },
+  "article": {
+    "author": "Shari Explains",
+    "by": "By",
+    "minutes": "min read",
+    "back": "Back to the explainers",
+    "archiveNotice": "From the Shari Explains archive. This article reproduces the text of the original post and reflects its publication date. It has not been updated to reflect later developments.",
+    "sourcesLabel": "The paper trail",
+    "sourcesTitle": "Sources & further reading",
+    "nextLabel": "There’s always more to understand",
+    "nextHeading": "Stay *curious.*",
+    "more": "More explainers"
+  }
+}

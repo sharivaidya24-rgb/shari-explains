@@ -3,27 +3,37 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>How to post — Shari Explains</title>
+    <title>Publishing and editing guide — {{SITE_TITLE}}</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="theme.css" />
-    <link rel="icon" href="assets/favicon.svg" />
+    <link rel="icon" href="{{FAVICON}}" />
   </head>
   <body>
     <header class="site-header wrap">
-      <a class="wordmark" href="./" aria-label="Shari Explains home">shari<span>explains.</span></a>
-      <a class="text-link" href="studio/" style="margin-left:auto">Post Studio</a>
+      <a class="wordmark" href="./" aria-label="{{SITE_TITLE}} home">{{WORDMARK}}</a>
+      <a class="text-link" href="studio/" style="margin-left:auto">{{STUDIO_LABEL}}</a>
     </header>
     <main class="wrap section">
-      <div class="article-masthead"><h1>How to publish <em>a post.</em></h1></div>
+      <div class="article-masthead"><h1>Publishing and <em>editing guide.</em></h1></div>
       <div class="article-body">
+        <h2>Publish a post</h2>
         <ol>
-          <li><strong>Open the editor.</strong> Choose <a href="studio/">Post Studio</a>, then <strong>Write a post</strong>. If Pages CMS asks you to sign in, use the account with access to Shari Explains.</li>
-          <li><strong>Write your story.</strong> Enter a headline, short introduction, topic, and date. Paste your article into the text editor and use its toolbar to format headings, links, and bold text.</li>
-          <li><strong>Add a cover.</strong> Choose your cover image or upload a new one. Describe what it shows in the image description. Add your sources with a name and link for each.</li>
-          <li><strong>Save your work.</strong> Leave the status as <strong>Draft</strong> and choose <strong>Create entry</strong> to finish later. The article stays off the website. Saved content and uploads are visible in the public GitHub repository.</li>
-          <li><strong>Publish.</strong> When the article is ready, set its status to <strong>Published</strong>. Choose <strong>Create entry</strong> the first time or <strong>Save</strong> when editing an existing draft. Check the reading list after the site finishes rebuilding.</li>
+          <li>Open <a href="{{CMS}}/collection/posts/new">Write a post</a> and sign in to Pages CMS. Enter a headline, introduction, category, and date.</li>
+          <li>Paste the article into <strong>Article text</strong>. Use the toolbar for headings, bold text, and links.</li>
+          <li>Choose a cover image or upload one. Describe it for readers who use a screen reader. Add any sources with a name and a link.</li>
+          <li>To finish later, keep the status as <strong>Draft</strong> and choose <strong>Create entry</strong>. A draft stays off the website. Anyone with access to the GitHub repository can read saved drafts and uploads.</li>
+          <li>When ready, set the status to <strong>Published</strong>. Choose <strong>Create entry</strong> for a new article or <strong>Save</strong> for an existing draft. The reading list updates after the site rebuilds.</li>
         </ol>
-        <p>To make a correction, choose <strong>Edit an existing post</strong> in Post Studio, select its headline, make your changes, and save.</p>
+        <p>To make a correction, open <a href="{{CMS}}/collection/posts">Posts</a>, select the article, edit it, and save. Its web address stays the same.</p>
+        <h2>Edit the homepage</h2>
+        <p>Open <a href="{{CMS}}/file/homepage">Homepage</a>. Expand a section to change its text, heading alignment, or navigation label. Move sections into reading order or turn off <strong>Show this section</strong> to hide one. To add a text section, add a list item, choose <strong>Custom text</strong>, and enter a unique section address, a heading, and your text. Choose <strong>Save</strong>.</p>
+        <h2>Change fonts, colors, and spacing</h2>
+        <p>In <a href="{{CMS}}/file/site">Site settings</a>, expand <strong>Colors and type</strong>. Choose separate fonts, alignment, and emphasis for headings and paragraphs. Adjust the text size, reading width, spacing, or number of article cards per row. The same settings form holds your site name, category labels, and topic request form link.</p>
+        <h2>Change a logo or button label</h2>
+        <p>Open <a href="{{CMS}}/file/interface">Branding and labels</a> to upload a logo or browser icon. The navigation, reading list, and article groups control the wording readers see across the site.</p>
+        <h2>Add a page</h2>
+        <p>Open <a href="{{CMS}}/collection/pages">Pages</a> and choose <strong>New page</strong>. Enter its title and text. Turn on <strong>Show in the main menu</strong> or <strong>Show in the footer</strong> so readers can find it. Set the status to <strong>Published</strong> when ready.</p>
+        <p>After saving changes, open the <a href="./">public website</a> once GitHub Pages finishes building.</p>
       </div>
     </main>
   </body>
