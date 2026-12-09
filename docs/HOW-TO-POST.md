@@ -6,8 +6,8 @@ Open [Posts in Pages CMS](https://app.pagescms.org/github/sharivaidya24-rgb/shar
 2. Enter your headline, introduction, category, and publication date. The headline and image appear in the reading list.
 3. In **Cover image**, select an image or upload a JPG, PNG, WebP, or AVIF (up to 8 MB). Add an image description for readers who use screen readers. When editing an older article, its existing cover stays in place unless you choose a replacement.
 4. Paste your article into the text editor. Use the toolbar for formatting and add sources with a name and a full link for each.
-5. Keep the status **Draft** and choose **Save** to return to it later. The website leaves drafts out of the reading list and article pages. Saved drafts and media live in the public repository.
-6. When ready for readers, set the status to **Published** and choose **Save**. GitHub Pages rebuilds the website. Refresh the reading list once the deployment finishes.
+5. To finish later, leave the status as **Draft**. Choose **Create entry** the first time, or **Save** if you are editing an existing post. The website leaves drafts out of the reading list and article pages. Saved drafts and media live in the public repository.
+6. When ready for readers, set the status to **Published**. Choose **Create entry** for a new article or **Save** for an existing draft. GitHub Pages rebuilds the website. Refresh the reading list once the deployment finishes.
 
 To correct a published article, select its headline in **Posts**, edit it and save. To take an article off the website, change its status to **Draft** and save.
 
