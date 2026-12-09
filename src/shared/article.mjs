@@ -1,4 +1,5 @@
-/** Safe, dependency-free rendering shared by the website and Post Studio. */
+import MarkdownIt from "./vendor/markdown-it-15.0.3.mjs";
+
 export const escapeHTML = (value = "") =>
   String(value).replace(
     /[&<>"']/g,
@@ -14,30 +15,17 @@ export const validURL = (value) => {
     return false;
   }
 };
-export function inline(value) {
-  return escapeHTML(value)
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) =>
-      validURL(url.replace(/&amp;/g, "&"))
-        ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
-        : label,
-    )
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-}
+// Pages CMS stores its rich-text field as Markdown. Use the same formatter in
+// the published article and the local preview, with author HTML shown as text.
+const markdown = new MarkdownIt({ html: false }).disable("image");
+markdown.validateLink = validURL;
+markdown.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
+  tokens[index].attrSet("target", "_blank");
+  tokens[index].attrSet("rel", "noopener noreferrer");
+  return renderer.renderToken(tokens, index, options);
+};
 export function renderBody(body = "") {
-  return String(body)
-    .trim()
-    .split(/\n\s*\n/)
-    .map((block) => {
-      if (/^### /.test(block)) return `<h3>${inline(block.slice(4))}</h3>`;
-      if (/^## /.test(block)) return `<h2>${inline(block.slice(3))}</h2>`;
-      if (block.split("\n").every((line) => /^- /.test(line)))
-        return `<ul>${block
-          .split("\n")
-          .map((line) => `<li>${inline(line.slice(2))}</li>`)
-          .join("")}</ul>`;
-      return `<p>${inline(block)}</p>`;
-    })
-    .join("\n");
+  return markdown.render(String(body));
 }
 export const readingTime = (post) =>
   Math.max(

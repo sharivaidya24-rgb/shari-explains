@@ -5,8 +5,9 @@ import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { build, root } from "./build.mjs";
-import { listPosts, readPost, savePost, safeFolder } from "./studio-store.mjs";
-import { slugPattern } from "./posts.mjs";
+import { listPosts, readPost, savePost } from "./studio-store.mjs";
+import { coverFile } from "./post-files.mjs";
+import { validPostId } from "./posts.mjs";
 import { readSettings, saveSettings } from "./site-config.mjs";
 const exec = promisify(execFile);
 const port = Number(process.env.STUDIO_PORT || 4173);
@@ -54,7 +55,7 @@ const git = async (...args) =>
     })
   ).stdout.trim();
 async function publish(id, settingsOnly = false) {
-  if (!settingsOnly && !slugPattern.test(id)) throw new Error("Invalid post.");
+  if (!settingsOnly && !validPostId(id)) throw new Error("Invalid post.");
   const post = settingsOnly ? null : await readPost(root, id);
   if (post?.status === "draft")
     throw new Error("Set this post to Ready for the site first.");
@@ -63,15 +64,13 @@ async function publish(id, settingsOnly = false) {
     throw new Error(
       `Publishing expects the main branch. You are on ${branch || "a detached checkout"}. Save your post, then switch to main.`,
     );
-  const remote = await git("remote", "get-url", "origin");
-  if (
-    !/^(https:\/\/github\.com\/yana-157\/shari-explains(?:\.git)?|git@github\.com:yana-157\/shari-explains(?:\.git)?)$/.test(
-      remote,
-    )
-  )
-    throw new Error(
-      "The GitHub remote must be yana-157/shari-explains before publishing.",
-    );
+  const { repositoryUrl } = await readSettings(root);
+  const repository = /^https:\/\/github\.com\/([a-z0-9-]+\/[a-z0-9_.-]+)\/?$/i.exec(repositoryUrl)?.[1];
+  if (!repository) throw new Error("Set a valid GitHub repository URL in site settings.");
+  const remote = await git("remote", "get-url", "--push", "origin");
+  const allowedRemotes = [`https://github.com/${repository}`, `git@github.com:${repository}`];
+  if (!allowedRemotes.some((url) => remote === url || remote === url + ".git"))
+    throw new Error(`The origin push URL must match ${repository} before publishing.`);
   if (await git("diff", "--cached", "--name-only"))
     throw new Error(
       "There are already staged Git changes. Commit or unstage them before publishing a post.",
@@ -168,15 +167,16 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, await readSettings(root));
       if (pathname === "/__studio/posts")
         return json(res, 200, await listPosts(root));
-      const record = /^\/__studio\/posts\/([a-z0-9-]+)$/.exec(pathname);
+      const record = /^\/__studio\/posts\/([^/]+)$/.exec(pathname);
       if (record) return json(res, 200, await readPost(root, record[1]));
       const image =
-        /^\/__studio\/image\/([a-z0-9-]+)\/([a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|webp|avif))$/.exec(
+        /^\/__studio\/image\/([^/]+)\/([^/]+)$/.exec(
           pathname,
         );
       if (image) {
-        const folder = await safeFolder(root, image[1]);
-        const bytes = await readFile(path.join(folder, image[2]));
+        const post = await readPost(root, image[1]);
+        if (image[2] !== post.cover) return json(res, 404, { error: "Cover not found" });
+        const bytes = await readFile(await coverFile(root, post));
         res.writeHead(200, {
           "Content-Type": mime[path.extname(image[2])],
           "Cache-Control": "no-store",
@@ -190,8 +190,14 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(405);
       return res.end();
     }
-    const base = path.join(root, "dist");
-    let file = path.resolve(base, "." + pathname);
+    if (pathname === "/studio") {
+      res.writeHead(308, { Location: "/studio/" });
+      return res.end();
+    }
+    const studioRequest = pathname.startsWith("/studio/");
+    const base = path.join(root, studioRequest ? "studio" : "dist");
+    const relativePath = studioRequest ? pathname.slice("/studio".length) : pathname;
+    let file = path.resolve(base, "." + relativePath);
     if (file !== base && !file.startsWith(base + path.sep)) {
       res.writeHead(403);
       return res.end();

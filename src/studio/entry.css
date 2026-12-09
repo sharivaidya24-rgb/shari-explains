@@ -1,0 +1,25 @@
+.studio-home {
+  margin-left: auto;
+}
+.studio-entry h1 {
+  font-size: calc(clamp(3.5rem, 7vw, 6rem) * var(--font-scale, 1));
+}
+.studio-entry p {
+  max-width: 48ch;
+  margin-block: 1.5rem 2rem;
+  font-size: calc(1.125rem * var(--font-scale, 1));
+}
+.studio-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+.studio-links a,
+.studio-home,
+.guide-link {
+  font-size: calc(1rem * var(--font-scale, 1));
+}
+.guide-link {
+  margin-top: 2.5rem;
+}

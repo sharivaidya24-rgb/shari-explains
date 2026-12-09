@@ -1,6 +1,5 @@
 import {
   mkdir,
-  readFile,
   writeFile,
   rename,
   lstat,
@@ -8,12 +7,13 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { createHash, randomBytes } from "node:crypto";
-import { slugPattern, validatePost } from "./posts.mjs";
+import { validPostId, validatePost } from "./posts.mjs";
 import { readSettings } from "./site-config.mjs";
+import { coverFile, readPostFile } from "./post-files.mjs";
 const revision = (content) =>
   createHash("sha256").update(content).digest("hex");
 export async function safeFolder(root, id, create = false) {
-  if (!slugPattern.test(id) || id.length > 100)
+  if (!validPostId(id))
     throw new Error("Invalid post address.");
   const folder = path.join(root, "posts", id);
   if (create) await mkdir(folder, { recursive: true });
@@ -22,9 +22,9 @@ export async function safeFolder(root, id, create = false) {
   return folder;
 }
 export async function readPost(root, id) {
-  const folder = await safeFolder(root, id);
-  const content = await readFile(path.join(folder, "post.json"), "utf8");
-  return { ...JSON.parse(content), revision: revision(content) };
+  await safeFolder(root, id);
+  const { post, content } = await readPostFile(root, id);
+  return { ...post, revision: revision(content) };
 }
 export async function listPosts(root) {
   const entries = await readdir(path.join(root, "posts"), {
@@ -32,9 +32,9 @@ export async function listPosts(root) {
   });
   const posts = [];
   for (const entry of entries)
-    if (entry.isDirectory() && slugPattern.test(entry.name))
+    if (entry.isDirectory() && validPostId(entry.name))
       posts.push(await readPost(root, entry.name));
-  return posts.sort((a, b) => b.date.localeCompare(a.date));
+  return posts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 }
 function imageBytes(image) {
   if (!/^cover\.(jpg|png|webp|avif)$/.test(image.name))
@@ -86,8 +86,12 @@ export async function savePost(
       "This category no longer exists. Reload the Studio and choose a category.",
     );
   let previous = null;
+  let storedCover;
   try {
-    previous = await readPost(root, post.id);
+    await safeFolder(root, post.id);
+    const saved = await readPostFile(root, post.id);
+    previous = { ...saved.post, revision: revision(saved.content) };
+    storedCover = saved.storedCover;
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
@@ -105,9 +109,9 @@ export async function savePost(
   if (!bytes && !previous) throw new Error("Please choose a cover image.");
   const folder = await safeFolder(root, post.id, true);
   if (!bytes) {
-    const info = await lstat(path.join(folder, post.cover));
-    if (!info.isFile() || info.isSymbolicLink())
-      throw new Error("The existing cover image is unavailable.");
+    if (post.cover !== previous.cover)
+      throw new Error("Choose a cover image to replace the previous one.");
+    await coverFile(root, previous);
   }
   // Explicit fields prevent arbitrary paths or editor-only values entering the post format.
   const clean = {
@@ -117,7 +121,7 @@ export async function savePost(
     date: post.date,
     category: post.category,
     author: post.author || "Shari Explains",
-    cover: post.cover,
+    cover: bytes ? post.cover : storedCover,
     coverAlt: post.coverAlt || post.title,
     body: post.body,
     caption: post.caption || "",
@@ -126,6 +130,7 @@ export async function savePost(
     sources: post.sources || [],
   };
   if (previous?.originalUrl) clean.originalUrl = previous.originalUrl;
+  if (!bytes && previous?.coverUpload) clean.coverUpload = previous.coverUpload;
   if (bytes) await atomicWrite(path.join(folder, post.cover), bytes);
   await atomicWrite(
     path.join(folder, "post.json"),
