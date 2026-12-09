@@ -84,6 +84,7 @@ function reset(post = null) {
   currentPost = post;
   coverData = null;
   lockedSlug = Boolean(post);
+  $("slug").readOnly = Boolean(post);
   fieldNames.forEach((key) => ($(key).value = ""));
   $("category").value = post?.category || siteConfig?.categories[0]?.id || "";
   $("date").value = post?.date || localDate();

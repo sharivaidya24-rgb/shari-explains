@@ -32,11 +32,12 @@ export async function renameCategory(projectRoot, oldId, newId) {
     },
   ];
   for (const post of posts) {
-    post.category = newId;
-    delete post.revision;
+    const file = path.join(projectRoot, "posts", post.id, "post.json");
+    const source = JSON.parse(await readFile(file, "utf8"));
+    source.category = newId;
     changes.push({
-      file: path.join(projectRoot, "posts", post.id, "post.json"),
-      next: JSON.stringify(post, null, 2) + "\n",
+      file,
+      next: JSON.stringify(source, null, 2) + "\n",
     });
   }
   for (const change of changes)

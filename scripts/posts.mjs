@@ -1,9 +1,14 @@
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const defaultCover = "shari-explains.svg";
+export const validPostId = (id) =>
+  typeof id === "string" && id.length <= 240 && /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(id);
+export const validCoverName = (name) =>
+  name === defaultCover || (typeof name === "string" && /^[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|avif)$/i.test(name));
 export function validatePost(post) {
   if (!post || typeof post !== "object") throw new Error("A post is required.");
-  if (!slugPattern.test(post.id) || post.id.length > 100)
+  if (!validPostId(post.id))
     throw new Error(
-      "Use a short URL with lowercase letters, numbers, and hyphens.",
+      "Use a short URL with letters, numbers, and hyphens.",
     );
   for (const key of ["title", "date", "category", "body", "cover"])
     if (typeof post[key] !== "string" || !post[key].trim())
@@ -18,7 +23,7 @@ export function validatePost(post) {
     throw new Error("Choose a valid publication date.");
   if (!slugPattern.test(post.category) || post.category.length > 50)
     throw new Error("Choose a topic category.");
-  if (!/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|avif)$/i.test(post.cover))
+  if (!validCoverName(post.cover))
     throw new Error("Choose a JPG, PNG, WebP, or AVIF cover image.");
   if (post.status && !["published", "draft"].includes(post.status))
     throw new Error("Invalid post status.");

@@ -1,32 +1,22 @@
 # Changing the site without hunting through files
 
-Most everyday changes live in **Post Studio → Site settings & design**. Run `npm run studio`, open its local link, then click that button. Save previews your changes locally. Publish settings sends them to GitHub and rebuilds the live site.
+Open **Site settings** in [Shari's browser editor](https://app.pagescms.org/github/sharivaidya24-rgb/shari-explains/main/file/site). Saving updates the site after the next successful build.
 
 ## Rename a category everywhere
 
-Change the **Display name** next to the category. For example:
-
-| Stable ID | Old display name | New display name |
-| --- | --- | --- |
-| `world-events` | World events | Breaking news |
-
-Click **Save site settings**. Every post with category ID `world-events` now displays **Breaking news**. The homepage filter, topic ribbon, cards, article labels, and Studio menu all use that same name. Existing article addresses do not change.
-
-Then click **Publish settings** when ready. Refresh your local site tab after saving.
+Under **Categories**, change the **Display name**. For example, change **World events** to **Breaking news** and keep its category ID as `world-events`. Save once to update every matching article, card, and filter. After the build finishes, refresh Pages CMS to see the new display name in the post editor too.
 
 ## Add a category
 
-1. Open **Site settings & design**.
-2. Click **Add category** and enter a name, such as `Culture`.
-3. The Studio generates its ID, such as `culture`.
-4. Save. The category is now available in the post editor and site filters.
-5. Create a post in that category and publish. Publishing a post also includes any saved site settings, so the new category is included.
+Add an item to **Categories**. Enter a **Display name**, such as `Culture`, and a unique **Category ID**, such as `culture`. Use lowercase letters, numbers, and hyphens for the ID. Save, let the build finish, then refresh the editor to use the new category on a post.
 
-Existing categories cannot be accidentally removed in the Studio. To retire one, reassign its posts first, then remove its entry from `content/site.json`; the build rejects posts with missing categories.
+To retire a category, first reassign every post that uses it, including drafts. Then remove it from **Categories** and save.
 
 ## Change the underlying category ID
 
-The ID is internal, so a display-name change is normally enough. If you deliberately want to change the ID too, close the Studio while running this command from the repository:
+For a browser-only ID change, add the replacement category first (using a distinct display name), then move each affected article and draft to it and save. Remove the old category after all posts have moved. You can then give the replacement the original display name.
+
+Maintainers can also migrate an ID across every affected file in one batch. Close the local Studio and run this command from the repository:
 
 ```sh
 npm run category -- rename world-events breaking-news
@@ -38,16 +28,16 @@ Review and commit `content/site.json` and the listed `post.json` files **togethe
 
 ## Colors and text size
 
-In **Site settings & design → Colors & type**, change:
+Open **Site settings** and expand **Colors and type**. The settings cover the following elements.
 
 - **Page background:** the main page color.
 - **Main text:** the main text and dark-section color.
 - **Accent & buttons:** highlights, category labels, and primary buttons.
 - **Secondary text:** supporting copy and metadata.
 - **Soft backgrounds:** quieter panels and surfaces.
-- **Overall text size:** 100% is the original scale; 110% makes text larger across the site. The allowed range is 80–130%.
+- **Text size:** enter `1` for the original scale or `1.1` for 110%. The allowed range is `0.8` through `1.3`.
 
-Save to preview. Check a homepage, an article, and a narrow/mobile layout before publishing, especially with larger text. Choose colors with enough contrast for easy reading.
+Save and check the homepage and one article at desktop and phone widths, especially when using larger text. Choose colors with enough contrast for easy reading.
 
 These settings are stored in the `theme` object in `content/site.json`. The build creates `dist/theme.css`; **never edit that generated file**.
 

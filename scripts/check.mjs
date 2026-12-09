@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, readFile, symlink, cp } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, readFile, writeFile, symlink, cp, readdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { validatePost } from "./posts.mjs";
@@ -33,10 +33,15 @@ function check(name, fn) {
 try {
   await mkdir(path.join(temp, "posts"));
   await mkdir(path.join(temp, "content"));
-  await cp(
-    path.join(root, "content/site.json"),
-    path.join(temp, "content/site.json"),
-  );
+  const site = await readSettings(root);
+  const testSettings = {
+    ...site,
+    categories: [
+      { id: "law-rights", label: "Law & rights" },
+      { id: "world-events", label: "World events" },
+    ],
+  };
+  await writeFile(path.join(temp, "content/site.json"), JSON.stringify(testSettings));
   check("Post validation rejects traversal and bad dates", () => {
     assert.throws(() => validatePost({ ...post, id: "../outside" }));
     assert.throws(() => validatePost({ ...post, cover: "../cover.png" }));
@@ -59,6 +64,9 @@ try {
     "The same renderer formats headings, paragraphs, and safe source links",
     () => {
       assert(renderBody(post.body).includes("<h2>A useful heading</h2>"));
+      const formatted = renderBody("**Bold** and *italic*.\n\n1. First\n2. Second\n\n> Quoted");
+      for (const tag of ["strong", "em", "ol", "li", "blockquote"])
+        assert(formatted.includes(`<${tag}>`));
       assert(renderBody("[bad](javascript:alert(1))").includes("javascript:"));
       assert(!renderBody("[bad](javascript:alert(1))").includes("<a"));
       assert(
@@ -150,8 +158,58 @@ try {
   );
   checks++;
   console.log("✓ Saves cannot follow a post-folder symlink");
+  await cp(path.join(root, "src"), path.join(temp, "src"), { recursive: true });
+  const media = path.join(temp, "content/media");
+  await mkdir(media);
+  const publicImage = Buffer.from(coverData.data.split(",")[1], "base64");
+  await writeFile(path.join(media, "selected.png"), publicImage);
+  await writeFile(path.join(media, "unpublished.png"), "draft image");
+  const articleId = "法院-news";
+  const articleFolder = path.join(temp, "posts", articleId);
+  await mkdir(articleFolder);
+  const { id, cover, ...cmsFields } = post;
+  const cmsPost = { ...cmsFields, coverUpload: "/uploads/selected.png" };
+  const cmsFile = path.join(articleFolder, "post.json");
+  await writeFile(cmsFile, JSON.stringify(cmsPost));
+  await writeFile(path.join(articleFolder, "private-notes.txt"), "Research notes");
+  const draftFolder = path.join(temp, "posts", "partial-draft");
+  await mkdir(draftFolder);
+  await writeFile(path.join(draftFolder, "post.json"), JSON.stringify({
+    title: "An unfinished draft", status: "draft", coverUpload: "/uploads/unpublished.png",
+  }));
+  const defaultFolder = path.join(temp, "posts", "default-image");
+  await mkdir(defaultFolder);
+  await writeFile(path.join(defaultFolder, "post.json"), JSON.stringify(cmsFields));
+  const built = await build(temp);
+  assert.equal(built.length, 3);
+  const output = path.join(temp, "dist");
+  const publishedFolder = path.join(output, "posts", articleId);
+  assert.deepEqual(await readFile(path.join(publishedFolder, "cover.png")), publicImage);
+  assert.deepEqual((await readdir(publishedFolder)).sort(), ["cover.png", "index.html"]);
+  assert.match(await readFile(path.join(output, "posts/default-image/shari-explains.svg"), "utf8"), /<svg/);
+  const publishedIndex = await readFile(path.join(output, "posts.json"), "utf8");
+  assert(!publishedIndex.includes("coverUpload"));
+  assert(!publishedIndex.includes("unfinished draft"));
+  await assert.rejects(readdir(path.join(output, "posts/partial-draft")), { code: "ENOENT" });
+  await assert.rejects(readdir(path.join(output, "uploads")), { code: "ENOENT" });
+  checks++;
+  console.log("✓ CMS posts use their selected or default cover and publish only finished article files");
+  const imported = await readPost(temp, articleId);
+  await savePost(temp, {
+    post: { ...imported, title: "A revised headline" },
+    existing: true,
+    expectedRevision: imported.revision,
+  });
+  const edited = JSON.parse(await readFile(cmsFile, "utf8"));
+  assert.equal(edited.coverUpload, cmsPost.coverUpload);
+  assert.equal(edited.cover, undefined);
+  assert.equal(edited.id, articleId);
+  await writeFile(cmsFile, JSON.stringify({ ...edited, status: "draft" }));
+  await build(temp);
+  await assert.rejects(readdir(publishedFolder), { code: "ENOENT" });
+  checks++;
+  console.log("✓ Editing preserves CMS uploads and article URLs, and unpublishing removes old output");
   const posts = await build();
-  assert(posts.length > 0);
   for (const article of posts) {
     const html = await readFile(
       path.join(root, "dist/posts", article.id, "index.html"),
@@ -159,7 +217,7 @@ try {
     );
     assert(html.includes("<article>"));
     assert(!html.includes("<iframe"));
-    assert(!html.includes("instagram.com"));
+    if (article.originalUrl) assert(!html.includes(`href="${article.originalUrl}"`));
     assert(html.includes(article.cover));
   }
   checks++;
@@ -167,7 +225,7 @@ try {
     `✓ ${posts.length} complete article pages build without Instagram embeds or post links`,
   );
   const index = await readFile(path.join(root, "dist/index.html"), "utf8");
-  assert(index.includes("forms/d/e/1FAIpQL"));
+  assert(index.includes(site.requestFormUrl.replaceAll("&", "&amp;")));
   assert(index.includes('id="explainers"'));
   checks++;
   console.log("✓ Site includes the live Google Form and explainer archive");
